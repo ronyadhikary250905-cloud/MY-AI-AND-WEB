@@ -9131,3 +9131,288 @@ body {
   height: auto;
   overflow: visible;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+   SIGMA PRIME AI - CHAT INPUT FIX
+========================================= */
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  overflow: hidden;
+  background: #101019;
+}
+
+.chat-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #101019;
+}
+
+/* INPUT AREA */
+
+.input-area {
+  width: min(100% - 40px, 1100px);
+  margin: 0 auto 20px;
+  padding: 16px 20px;
+  box-sizing: border-box;
+
+  background: #181824 !important;
+  color: #f8fafc;
+
+  border: 1px solid #302d45;
+  border-radius: 18px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* MODE BUTTONS */
+
+.input-mode {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 17px;
+
+  background: #222231;
+  color: #a9a7bd;
+
+  border: 1px solid #37354b;
+  border-radius: 10px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mode-btn:hover {
+  background: #302b48;
+  color: #ffffff;
+}
+
+.mode-btn.active {
+  background: #28213f;
+  color: #b9a4ff;
+  border-color: #7655dc;
+}
+
+/* TEXT INPUT */
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 76px;
+
+  padding: 12px 14px;
+  box-sizing: border-box;
+
+  background: #20202e;
+  border: 1px solid #38364b;
+  border-radius: 16px;
+
+  transition: border-color 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: #8058ed;
+  box-shadow: 0 0 0 3px rgba(128, 88, 237, 0.12);
+}
+
+.input-wrapper textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 35px;
+  max-height: 160px;
+
+  padding: 10px 6px;
+
+  background: transparent !important;
+  color: #f8fafc !important;
+
+  border: none !important;
+  outline: none !important;
+
+  resize: vertical;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.input-wrapper textarea::placeholder {
+  color: #9291a8;
+}
+
+/* SEND BUTTON */
+
+.send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  background: linear-gradient(135deg, #8962f5, #6241d5);
+  color: white;
+
+  border: none;
+  border-radius: 12px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(126, 87, 235, 0.35);
+}
+
+.send-btn:disabled {
+  background: #393847;
+  color: #858394;
+  cursor: not-allowed;
+}
+
+/* PDF UPLOAD */
+
+.document-upload {
+  margin-top: 12px;
+}
+
+.pdf-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 12px 18px;
+
+  background: #25243a;
+  color: #bbaaff;
+
+  border: 1px solid #494064;
+  border-radius: 10px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pdf-select-btn:hover {
+  background: #352b50;
+  border-color: #8962f5;
+}
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 12px;
+  padding: 12px;
+
+  background: #222231;
+  border: 1px solid #39364d;
+  border-radius: 10px;
+
+  color: #ffffff;
+}
+
+.selected-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* DISCLAIMER */
+
+.disclaimer {
+  margin: 14px 0 0;
+  text-align: center;
+
+  color: #85849a;
+  font-size: 12px;
+}
+
+/* STATUS MESSAGES */
+
+.input-status {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.status-success {
+  color: #4ade80;
+}
+
+.status-error {
+  color: #fb7185;
+}
+
+.status-loading {
+  color: #a78bfa;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+  .input-area {
+    width: calc(100% - 20px);
+    margin: 0 auto 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .input-wrapper {
+    min-height: 65px;
+    padding: 9px;
+  }
+
+  .mode-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .disclaimer {
+    font-size: 10px;
+  }
+}
