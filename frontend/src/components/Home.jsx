@@ -388,7 +388,7 @@ function Home({ onLogin, onSignUp }) {
 
             <span>Vector Search</span>
               
-            <span>Gemini AI</span>
+            
               <span>Cloudflare AI</span>
               <span>NLP</span>
               <span>CV</span>
