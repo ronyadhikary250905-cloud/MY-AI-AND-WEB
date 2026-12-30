@@ -5,16 +5,22 @@ import User from "../models/User.js";
 // AVAILABLE GEMINI MODELS
 // ======================================
 
+
 export const AVAILABLE_MODELS = [
   {
-    id: "gemini-3.5-flash-lite",
-    name: "Gemini 3.5 Flash-Lite"
+    id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    name: "Llama 3.3 70B"
   },
   {
-    id: "gemini-3.8-flash",
-    name: "Gemini 3.8 Flash"
+    id: "@cf/meta/llama-3.2-3b-instruct",
+    name: "Llama 3.2 3B"
+  },
+  {
+    id: "@cf/meta/llama-3.2-1b-instruct",
+    name: "Llama 3.2 1B"
   }
 ];
+
 
 // ======================================
 // UPDATE USER'S PREFERRED MODEL
