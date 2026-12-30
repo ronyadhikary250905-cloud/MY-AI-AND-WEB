@@ -1,22 +1,76 @@
 
-
 import fs from "fs";
 import path from "path";
 import mongoose from "mongoose";
 
-import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 import DocumentChunk from "../../models/DocumentChunk.js";
 
 // ======================================
-// GEMINI EMBEDDINGS
+// CLOUDFLARE EMBEDDINGS
 // ======================================
 
-const embeddings = new GoogleGenerativeAIEmbeddings({
-  apiKey: process.env.GEMINI_API_KEY,
-  model: "gemini-embedding-001"
-});
+class CloudflareEmbeddings {
+  constructor() {
+    this.accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    this.apiToken = process.env.CLOUDFLARE_API_TOKEN;
+
+    this.model =
+      process.env.CLOUDFLARE_EMBEDDING_MODEL ||
+      "@cf/baai/bge-base-en-v1.5";
+
+    if (!this.accountId || !this.apiToken) {
+      throw new Error(
+        "Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN"
+      );
+    }
+
+    this.endpoint =
+      `https://api.cloudflare.com/client/v4/accounts/${this.accountId}/ai/v1/embeddings`;
+  }
+
+  async embedDocuments(texts) {
+    if (!Array.isArray(texts) || texts.length === 0) {
+      return [];
+    }
+
+    const response = await fetch(this.endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: this.model,
+        input: texts
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data?.errors?.[0]?.message ||
+        data?.error?.message ||
+        "Cloudflare embedding request failed"
+      );
+    }
+
+    if (!data.data || data.data.length !== texts.length) {
+      throw new Error("Invalid embedding response from Cloudflare");
+    }
+
+    return data.data.map((item) => item.embedding);
+  }
+
+  async embedQuery(text) {
+    const embeddings = await this.embedDocuments([text]);
+    return embeddings[0];
+  }
+}
+
+const embeddings = new CloudflareEmbeddings();
 
 // ======================================
 // VECTOR STORE
@@ -42,25 +96,17 @@ const storagePath = path.join(
 // ======================================
 
 async function initializeVectorStore() {
-  // Wait until MongoDB is connected
   await mongoose.connection.asPromise();
 
   console.log("Loading PDF document chunks from MongoDB...");
 
   let storedChunks = await DocumentChunk.find().lean();
 
-  // ======================================
-  // MIGRATE OLD JSON DATA IF NEEDED
-  // ======================================
-
+  // Migrate legacy JSON data if needed
   if (storedChunks.length === 0 && fs.existsSync(storagePath)) {
     console.log("Legacy JSON document storage found.");
 
-    const savedData = fs.readFileSync(
-      storagePath,
-      "utf8"
-    );
-
+    const savedData = fs.readFileSync(storagePath, "utf8");
     const parsedData = JSON.parse(savedData);
 
     if (Array.isArray(parsedData) && parsedData.length > 0) {
@@ -75,17 +121,13 @@ async function initializeVectorStore() {
 
       await DocumentChunk.insertMany(migrationData);
 
+      storedChunks = await DocumentChunk.find().lean();
+
       console.log(
         `Migrated ${migrationData.length} chunks into MongoDB.`
       );
-
-      storedChunks = await DocumentChunk.find().lean();
     }
   }
-
-  // ======================================
-  // RESTORE LANGCHAIN DOCUMENTS
-  // ======================================
 
   allDocuments = storedChunks.map((chunk) => ({
     pageContent: chunk.pageContent,
@@ -131,10 +173,8 @@ export async function addDocumentsToVectorStore(chunks) {
     metadata: document.metadata || {}
   }));
 
-  // Save chunks permanently in MongoDB
   await DocumentChunk.insertMany(documentsToSave);
 
-  // Add chunks to the in-memory search index
   await vectorStore.addDocuments(chunks);
 
   allDocuments.push(...chunks);
@@ -197,18 +237,15 @@ export async function deleteDocumentsByChatId(chatId) {
 
   const chatIdString = String(chatId);
 
-  // Delete permanently from MongoDB
   const result = await DocumentChunk.deleteMany({
     chatId: chatIdString
   });
 
-  // Remove from local document cache
   allDocuments = allDocuments.filter(
     (document) =>
       String(document.metadata?.chatId) !== chatIdString
   );
 
-  // Remove from in-memory vector index
   vectorStore.memoryVectors = vectorStore.memoryVectors.filter(
     (item) =>
       String(item.metadata?.chatId) !== chatIdString
